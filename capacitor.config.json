@@ -1,0 +1,8 @@
+{
+  "appId": "com.madrasa.foodmanager",
+  "appName": "Madrasa Food",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  }
+}

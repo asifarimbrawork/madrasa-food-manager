@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: madrasa-food-manager
+    runtime: docker
+    plan: free
+    envVars:
+      - key: PORT
+        value: 3001
+      - key: DB_PATH
+        value: /app/data/madrasa.db
+    # Note: Render's paid Starter plan supports a persistent disk at /app/data.
+    # On the free plan, download a JSON backup in Settings occasionally or use a host with persistent volumes (Railway / Fly.io / VPS).
