@@ -157,6 +157,8 @@ export function createApp(db) {
       'food_secretary_name',
       'food_secretary_phone',
       'food_secretary_upi',
+      'app_pin',
+      'secretary_pin',
     ];
     const upsert = db.prepare(
       'INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value'

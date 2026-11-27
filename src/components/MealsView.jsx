@@ -46,6 +46,12 @@ const SLOT_ICONS = {
   night: Moon,
 };
 
+const SLOT_BADGE_STYLES = {
+  morning: 'bg-amber-100 text-amber-800',
+  noon: 'bg-teal-100 text-teal-800',
+  night: 'bg-indigo-100 text-indigo-800',
+};
+
 const SOURCE_OPTIONS = [
   { id: 'home', label: 'Home', icon: Home, activeClass: 'bg-emerald-600 text-white border-emerald-600' },
   { id: 'hotel', label: 'Hotel', icon: UtensilsCrossed, activeClass: 'bg-amber-600 text-white border-amber-600' },
@@ -217,52 +223,54 @@ export function MealsView({ data, selectedDate, setSelectedDate, onRefresh, onNa
         </div>
       )}
       {/* Date Selector Bar */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-xs flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setSelectedDate(shiftDateStr(selectedDate, -1))}
-            className="p-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600"
-            aria-label="Previous day"
-          >
-            <ChevronLeft className="w-4 h-4" />
-          </button>
-          <div className="flex items-center gap-2 px-2">
-            <Calendar className="w-4 h-4 text-teal-700 hidden sm:block" />
-            <div>
-              <div className="text-sm font-bold text-slate-900">{formatReadableDate(selectedDate)}</div>
-              <div className="text-[11px] text-slate-500">
-                {selectedDate === getTodayLocalStr() ? 'Today' : 'Selected Date'}
-              </div>
+      <div className="bg-white rounded-2xl border border-slate-200/90 p-3 shadow-sm flex items-center justify-between gap-2">
+        <button
+          type="button"
+          onClick={() => setSelectedDate(shiftDateStr(selectedDate, -1))}
+          className="w-10 h-10 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-slate-100 active:scale-95 text-slate-700 flex items-center justify-center shrink-0 transition"
+          aria-label="Previous day"
+        >
+          <ChevronLeft className="w-4 h-4" />
+        </button>
+
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="text-center">
+            <div className="text-sm sm:text-base font-bold text-slate-900 truncate">
+              {formatReadableDate(selectedDate)}
+            </div>
+            <div className="flex items-center justify-center gap-2 mt-0.5">
+              {selectedDate === getTodayLocalStr() ? (
+                <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.2 text-[10px] font-semibold text-emerald-700">
+                  Today
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setSelectedDate(getTodayLocalStr())}
+                  className="rounded-full bg-teal-50 border border-teal-200 px-2.5 py-0.2 text-[10px] font-semibold text-teal-800 hover:bg-teal-100"
+                >
+                  Back to Today
+                </button>
+              )}
+              <input
+                type="date"
+                value={selectedDate}
+                onChange={(e) => e.target.value && setSelectedDate(e.target.value)}
+                className="text-[11px] font-medium text-slate-500 bg-transparent border-0 p-0 focus:outline-none cursor-pointer"
+                aria-label="Pick date"
+              />
             </div>
           </div>
-          <button
-            type="button"
-            onClick={() => setSelectedDate(shiftDateStr(selectedDate, 1))}
-            className="p-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600"
-            aria-label="Next day"
-          >
-            <ChevronRight className="w-4 h-4" />
-          </button>
         </div>
 
-        <div className="flex items-center gap-2">
-          {selectedDate !== getTodayLocalStr() && (
-            <button
-              type="button"
-              onClick={() => setSelectedDate(getTodayLocalStr())}
-              className="px-3 py-1.5 rounded-xl bg-teal-50 text-teal-800 text-xs font-semibold hover:bg-teal-100"
-            >
-              Today
-            </button>
-          )}
-          <input
-            type="date"
-            value={selectedDate}
-            onChange={(e) => e.target.value && setSelectedDate(e.target.value)}
-            className="rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:border-teal-600 focus:outline-none"
-          />
-        </div>
+        <button
+          type="button"
+          onClick={() => setSelectedDate(shiftDateStr(selectedDate, 1))}
+          className="w-10 h-10 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-slate-100 active:scale-95 text-slate-700 flex items-center justify-center shrink-0 transition"
+          aria-label="Next day"
+        >
+          <ChevronRight className="w-4 h-4" />
+        </button>
       </div>
 
       {/* Onboarding Banner if Empty */}
@@ -352,11 +360,11 @@ export function MealsView({ data, selectedDate, setSelectedDate, onRefresh, onNa
           const allSettled = meal.expenses.length > 0 && meal.expenses.every((e) => e.settlement_status === 'settled');
 
           return (
-            <div key={meal.meal_slot} className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+            <div key={meal.meal_slot} className="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
               {/* Meal Header */}
-              <div className="px-4 py-3.5 bg-slate-50/80 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+              <div className="px-4 py-3.5 bg-slate-50/70 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-teal-700/10 text-teal-800 flex items-center justify-center">
+                  <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${SLOT_BADGE_STYLES[meal.meal_slot]}`}>
                     <SlotIcon className="w-5 h-5" />
                   </div>
                   <div>
@@ -373,7 +381,7 @@ export function MealsView({ data, selectedDate, setSelectedDate, onRefresh, onNa
                 </div>
 
                 {/* Source Pills: Home / Hotel / Madrasa */}
-                <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
+                <div className="grid grid-cols-3 sm:flex items-center gap-1 bg-slate-100/90 p-1 rounded-xl w-full sm:w-auto">
                   {SOURCE_OPTIONS.map((opt) => {
                     const Icon = opt.icon;
                     const active = meal.source_type === opt.id;
@@ -382,8 +390,8 @@ export function MealsView({ data, selectedDate, setSelectedDate, onRefresh, onNa
                         key={opt.id}
                         type="button"
                         onClick={() => updateMeal(meal, { source_type: opt.id })}
-                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${
-                          active ? opt.activeClass : 'border-transparent text-slate-600 hover:text-slate-900'
+                        className={`inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-lg text-xs font-semibold border transition ${
+                          active ? `${opt.activeClass} shadow-xs` : 'border-transparent text-slate-600 hover:text-slate-900'
                         }`}
                       >
                         <Icon className="w-3.5 h-3.5" />

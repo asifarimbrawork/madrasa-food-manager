@@ -108,7 +108,9 @@ INSERT INTO public.settings (key, value) VALUES
   ('currency_symbol', '₹'),
   ('food_secretary_name', 'Food Secretary'),
   ('food_secretary_phone', ''),
-  ('food_secretary_upi', '')
+  ('food_secretary_upi', ''),
+  ('app_pin', ''),
+  ('secretary_pin', '')
 ON CONFLICT (key) DO NOTHING;
 
 -- Enable Row Level Security and allow app access via publishable key

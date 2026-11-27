@@ -9,7 +9,6 @@ import {
   Plus,
   Smartphone,
   Trash2,
-  UserCheck,
   Wallet,
 } from 'lucide-react';
 import { api } from '../lib/api';
@@ -122,15 +121,15 @@ export function PaymentsView({ data, onRefresh }) {
           <div className="text-xs text-slate-500 mt-0.5">Bills not yet sent to family</div>
         </div>
 
-        <div className="rounded-2xl bg-teal-50 border border-teal-200 p-4 flex flex-col justify-between gap-2">
+        <div className="rounded-2xl bg-gradient-to-br from-teal-700 via-teal-800 to-emerald-900 text-white p-4 shadow-sm flex flex-col justify-between gap-2.5">
           <div>
-            <div className="text-xs font-semibold text-teal-800">
+            <div className="text-xs font-medium text-teal-100">
               {ledger.secretary?.name || 'Food Secretary'} GPay Pool
             </div>
-            <div className="text-2xl font-bold text-teal-950 mt-1">
+            <div className="text-2xl font-bold mt-1">
               {formatCurrency(ledger.secretary?.balance_in_hand || 0, currency)}
             </div>
-            <div className="text-[11px] text-teal-700 mt-0.5">
+            <div className="text-[11px] text-teal-100/90 mt-0.5">
               Collected: {formatCurrency(ledger.secretary?.collected || 0, currency)} • Divided:{' '}
               {formatCurrency(ledger.secretary?.distributed || 0, currency)}
             </div>
@@ -140,7 +139,7 @@ export function PaymentsView({ data, onRefresh }) {
               type="button"
               onClick={() => setPaymentModal({ open: true, family: null })}
               disabled={ledger.families.length === 0}
-              className="flex-1 inline-flex items-center justify-center gap-1 rounded-xl bg-emerald-600 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+              className="flex-1 inline-flex items-center justify-center gap-1 rounded-xl bg-white px-3 py-2 text-xs font-bold text-teal-900 hover:bg-teal-50 disabled:opacity-50"
             >
               <Plus className="w-3.5 h-3.5" />
               Receive GPay
@@ -149,7 +148,7 @@ export function PaymentsView({ data, onRefresh }) {
               type="button"
               onClick={() => setDistributeModal(true)}
               disabled={ledger.usthads.length === 0}
-              className="flex-1 inline-flex items-center justify-center gap-1 rounded-xl bg-teal-700 px-3 py-2 text-xs font-semibold text-white hover:bg-teal-800 disabled:opacity-50"
+              className="flex-1 inline-flex items-center justify-center gap-1 rounded-xl bg-teal-600/70 border border-white/20 px-3 py-2 text-xs font-semibold text-white hover:bg-teal-600 disabled:opacity-50"
             >
               <ArrowRightLeft className="w-3.5 h-3.5" />
               Divide to Usthads
@@ -426,8 +425,8 @@ export function PaymentsView({ data, onRefresh }) {
                 <div key={u.id} className="rounded-2xl bg-white border border-slate-200 p-4 space-y-2.5">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <div className="w-8 h-8 rounded-full bg-teal-50 text-teal-800 flex items-center justify-center">
-                        <UserCheck className="w-4 h-4" />
+                      <div className="w-9 h-9 rounded-full bg-gradient-to-br from-teal-600 to-emerald-700 text-white font-bold text-xs flex items-center justify-center shrink-0">
+                        {(u.name || 'U').replace(/^usthad\s+/i, '').charAt(0).toUpperCase()}
                       </div>
                       <div>
                         <div className="text-sm font-bold text-slate-900">{u.name}</div>

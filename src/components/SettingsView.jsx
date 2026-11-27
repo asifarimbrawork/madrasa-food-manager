@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import {
   Download,
   Globe,
+  Lock,
   Pencil,
   Plus,
   RotateCcw,
@@ -22,6 +23,9 @@ export function SettingsView({ data, onRefresh }) {
   const [secretaryName, setSecretaryName] = useState(settings.food_secretary_name || 'Food Secretary');
   const [secretaryPhone, setSecretaryPhone] = useState(settings.food_secretary_phone || '');
   const [secretaryUpi, setSecretaryUpi] = useState(settings.food_secretary_upi || '');
+  const [appPinInput, setAppPinInput] = useState(settings.app_pin || '');
+  const [secretaryPinInput, setSecretaryPinInput] = useState(settings.secretary_pin || '');
+  const [pinMessage, setPinMessage] = useState('');
   const [savedNotice, setSavedNotice] = useState(false);
 
   useEffect(() => {
@@ -30,6 +34,8 @@ export function SettingsView({ data, onRefresh }) {
     setSecretaryName(settings.food_secretary_name || 'Food Secretary');
     setSecretaryPhone(settings.food_secretary_phone || '');
     setSecretaryUpi(settings.food_secretary_upi || '');
+    setAppPinInput(settings.app_pin || '');
+    setSecretaryPinInput(settings.secretary_pin || '');
   }, [settings]);
 
   const [serverUrl, setServerUrlInput] = useState(getCustomServerUrl());
@@ -311,6 +317,108 @@ export function SettingsView({ data, onRefresh }) {
             Save Settings
           </button>
           {savedNotice && <span className="text-xs font-semibold text-emerald-700">Saved!</span>}
+        </div>
+      </form>
+
+      {/* Security & PIN Lock */}
+      <form
+        onSubmit={async (e) => {
+          e.preventDefault();
+          const p1 = appPinInput.replace(/\D/g, '');
+          const p2 = secretaryPinInput.replace(/\D/g, '');
+          if (p1 && (p1.length < 4 || p1.length > 6)) {
+            setPinMessage('App PIN must be 4 to 6 digits (or leave blank to disable).');
+            return;
+          }
+          if (p2 && (p2.length < 4 || p2.length > 6)) {
+            setPinMessage('Secretary PIN must be 4 to 6 digits (or leave blank to disable).');
+            return;
+          }
+          await api.updateSettings({ app_pin: p1, secretary_pin: p2 });
+          if (p1) localStorage.setItem('madrasa_unlocked_pin_sig', p1);
+          setPinMessage(p1 || p2 ? 'PIN lock saved & active!' : 'PIN lock disabled.');
+          await onRefresh();
+        }}
+        className="rounded-2xl bg-white border border-slate-200 p-4 space-y-3"
+      >
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Lock className="w-4 h-4 text-teal-700" />
+            <div>
+              <h2 className="text-sm font-bold text-slate-900">Security & PIN Lock</h2>
+              <p className="text-xs text-slate-500">
+                Protect your public web link so only your Madrasa Usthads & Food Secretary can open it
+              </p>
+            </div>
+          </div>
+          <span
+            className={`text-[10px] font-semibold px-2.5 py-1 rounded-full shrink-0 ${
+              settings.app_pin || settings.secretary_pin
+                ? 'bg-emerald-100 text-emerald-800'
+                : 'bg-slate-100 text-slate-600'
+            }`}
+          >
+            {settings.app_pin || settings.secretary_pin ? 'Protected' : 'No PIN'}
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">
+              Madrasa App PIN (4–6 digits)
+            </label>
+            <input
+              type="password"
+              inputMode="numeric"
+              maxLength={6}
+              placeholder="e.g., 1234 (blank = no lock)"
+              value={appPinInput}
+              onChange={(e) => setAppPinInput(e.target.value.replace(/\D/g, ''))}
+              className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm tracking-widest focus:border-teal-600 focus:outline-none"
+            />
+            <p className="text-[11px] text-slate-400 mt-1">Required when opening the app on any phone</p>
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">
+              Food Secretary PIN (optional)
+            </label>
+            <input
+              type="password"
+              inputMode="numeric"
+              maxLength={6}
+              placeholder="Optional — locks Payments & Settings"
+              value={secretaryPinInput}
+              onChange={(e) => setSecretaryPinInput(e.target.value.replace(/\D/g, ''))}
+              className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm tracking-widest focus:border-teal-600 focus:outline-none"
+            />
+            <p className="text-[11px] text-slate-400 mt-1">Extra lock for Payments & Settings tabs</p>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="submit"
+            className="rounded-xl bg-teal-700 px-4 py-2 text-xs font-semibold text-white hover:bg-teal-800"
+          >
+            Save PIN Lock
+          </button>
+          {(settings.app_pin || settings.secretary_pin) && (
+            <button
+              type="button"
+              onClick={async () => {
+                setAppPinInput('');
+                setSecretaryPinInput('');
+                await api.updateSettings({ app_pin: '', secretary_pin: '' });
+                localStorage.removeItem('madrasa_unlocked_pin_sig');
+                setPinMessage('PIN lock removed.');
+                await onRefresh();
+              }}
+              className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            >
+              Remove PIN
+            </button>
+          )}
+          {pinMessage && <span className="text-xs font-semibold text-teal-800">{pinMessage}</span>}
         </div>
       </form>
 

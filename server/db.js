@@ -124,6 +124,8 @@ export function createDatabase(dbPath) {
     food_secretary_name: 'Food Secretary',
     food_secretary_phone: '',
     food_secretary_upi: '',
+    app_pin: '',
+    secretary_pin: '',
   };
   const insertSetting = db.prepare('INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)');
   for (const [k, v] of Object.entries(defaultSettings)) {
