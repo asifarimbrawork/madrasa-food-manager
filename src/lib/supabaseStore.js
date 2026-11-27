@@ -100,7 +100,12 @@ export const supabaseStore = {
     if (!client) return { status: 'unconfigured' };
     const { error } = await client.from('settings').select('key').limit(1);
     if (!error) return { status: 'connected' };
-    if (error.code === 'PGRST205' || error.code === '42P01' || /does not exist|schema cache/i.test(error.message)) {
+    if (
+      error.code === 'PGRST205' ||
+      error.code === '42P01' ||
+      error.code === '42501' ||
+      /does not exist|schema cache|permission denied/i.test(error.message)
+    ) {
       return { status: 'needs_schema', error: error.message };
     }
     return { status: 'unreachable', error: error.message };

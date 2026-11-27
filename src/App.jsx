@@ -73,15 +73,15 @@ export default function App() {
                   {data?.settings?.madrasa_name || 'Madrasa Food Manager'}
                 </h1>
                 <span
-                  className={`hidden md:inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                  className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold shrink-0 ${
                     mode === 'supabase'
-                      ? 'bg-emerald-50 text-emerald-800'
+                      ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
                       : mode === 'server'
                       ? 'bg-teal-50 text-teal-800'
                       : 'bg-slate-100 text-slate-600'
                   }`}
                 >
-                  {mode === 'supabase' ? 'Supabase Cloud' : mode === 'server' ? 'Server Sync' : 'On-Device Offline'}
+                  {mode === 'supabase' ? 'Supabase Cloud' : mode === 'server' ? 'Server Sync' : 'Offline'}
                 </span>
               </div>
               <p className="text-[11px] text-slate-500 truncate">Meals, Headcount, Hotel Bills & House Locations</p>
