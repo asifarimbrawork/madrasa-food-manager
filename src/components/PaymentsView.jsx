@@ -598,6 +598,40 @@ export function PaymentsView({ data, onRefresh }) {
               </div>
             )}
           </div>
+
+          <div className="rounded-2xl bg-white border border-slate-200 p-4 space-y-2.5">
+            <h3 className="text-sm font-bold text-slate-900">Food Secretary Payouts & Usthad Handovers</h3>
+            {ledger.transfers.length === 0 ? (
+              <p className="text-xs text-slate-500">No payouts or handovers recorded yet.</p>
+            ) : (
+              <div className="divide-y divide-slate-100">
+                {ledger.transfers.map((t) => (
+                  <div key={t.id} className="py-2.5 flex items-center justify-between gap-3 text-xs">
+                    <div>
+                      <div className="font-semibold text-teal-800">
+                        {formatCurrency(t.amount, currency)} • {t.from_name} → {t.to_name}
+                      </div>
+                      <div className="text-slate-500">
+                        {formatReadableDate(t.transfer_date)}
+                        {t.notes ? ` • ${t.notes}` : ''}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        await api.deleteUsthadTransfer(t.id);
+                        await onRefresh();
+                      }}
+                      className="p-1.5 text-slate-400 hover:text-red-600"
+                      title="Delete payout entry"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       )}
 

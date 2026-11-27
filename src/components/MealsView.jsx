@@ -66,31 +66,40 @@ export function MealsView({ data, selectedDate, setSelectedDate, onRefresh, onNa
   const [shareModal, setShareModal] = useState({ open: false, title: '', phone: '', text: '', onConfirm: null, label: '' });
   const [paymentModal, setPaymentModal] = useState({ open: false, family: null });
   const [loadingDemo, setLoadingDemo] = useState(false);
+  const [actionError, setActionError] = useState('');
 
   const isBrandNew = usthads.length === 0 && families.length === 0;
 
   const handleLoadDemo = async () => {
     setLoadingDemo(true);
+    setActionError('');
     try {
       await api.seedDemo(selectedDate);
       await onRefresh();
+    } catch (err) {
+      setActionError(err.message || 'Failed to load demo data');
     } finally {
       setLoadingDemo(false);
     }
   };
 
   const updateMeal = async (meal, patch) => {
-    await api.upsertMeal({
-      meal_date: selectedDate,
-      meal_slot: meal.meal_slot,
-      source_type: patch.source_type ?? meal.source_type,
-      family_id: patch.family_id !== undefined ? patch.family_id : meal.family_id,
-      headcount: patch.headcount !== undefined ? patch.headcount : meal.headcount,
-      attending_usthad_ids: patch.attending_usthad_ids ?? meal.attending_usthad_ids,
-      count_notified: patch.count_notified ?? meal.count_notified,
-      notes: patch.notes ?? meal.notes,
-    });
-    await onRefresh();
+    setActionError('');
+    try {
+      await api.upsertMeal({
+        meal_date: selectedDate,
+        meal_slot: meal.meal_slot,
+        source_type: patch.source_type ?? meal.source_type,
+        family_id: patch.family_id !== undefined ? patch.family_id : meal.family_id,
+        headcount: patch.headcount !== undefined ? patch.headcount : meal.headcount,
+        attending_usthad_ids: patch.attending_usthad_ids ?? meal.attending_usthad_ids,
+        count_notified: patch.count_notified ?? meal.count_notified,
+        notes: patch.notes ?? meal.notes,
+      });
+      await onRefresh();
+    } catch (err) {
+      setActionError(err.message || 'Failed to update meal');
+    }
   };
 
   const toggleUsthadInMeal = async (meal, usthadId) => {
@@ -103,6 +112,11 @@ export function MealsView({ data, selectedDate, setSelectedDate, onRefresh, onNa
   };
 
   const openNotifyCount = (meal, family) => {
+    if (!family) {
+      setActionError('Select an Assigned House / Sponsor Family first before sending headcount.');
+      return;
+    }
+    setActionError('');
     const attendingNames = usthads
       .filter((u) => (meal.attending_usthad_ids || []).includes(u.id))
       .map((u) => u.name);
@@ -135,6 +149,11 @@ export function MealsView({ data, selectedDate, setSelectedDate, onRefresh, onNa
   };
 
   const openInformHotelBill = (meal, family) => {
+    if (!family) {
+      setActionError('Select an Assigned House / Sponsor Family first before informing of the hotel bill.');
+      return;
+    }
+    setActionError('');
     const text = buildHotelBillMessage({
       madrasaName: settings.madrasa_name,
       mealDate: selectedDate,
@@ -189,6 +208,14 @@ export function MealsView({ data, selectedDate, setSelectedDate, onRefresh, onNa
 
   return (
     <div className="space-y-5">
+      {actionError && (
+        <div className="rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs font-medium text-rose-800 flex items-center justify-between gap-2">
+          <span>{actionError}</span>
+          <button type="button" onClick={() => setActionError('')} className="font-bold underline">
+            Dismiss
+          </button>
+        </div>
+      )}
       {/* Date Selector Bar */}
       <div className="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-xs flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">

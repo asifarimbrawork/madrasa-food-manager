@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { CalendarDays, Download, Home, Settings, Utensils, Wallet } from 'lucide-react';
-import { api, getActiveMode } from './lib/api';
+import { api, getActiveMode, getSupabaseStatus, resetConnectionModeCache } from './lib/api';
 import { getTodayLocalStr } from './lib/format';
 import { MealsView } from './components/MealsView';
 import { PaymentsView } from './components/PaymentsView';
@@ -58,6 +58,7 @@ export default function App() {
 
   const pendingBadgeCount = data?.ledger?.totals?.families_with_dues || 0;
   const mode = getActiveMode();
+  const supaStatus = getSupabaseStatus();
 
   return (
     <div className="min-h-screen bg-slate-50 pb-20 sm:pb-8">
@@ -73,10 +74,14 @@ export default function App() {
                 </h1>
                 <span
                   className={`hidden md:inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                    mode === 'server' ? 'bg-teal-50 text-teal-800' : 'bg-slate-100 text-slate-600'
+                    mode === 'supabase'
+                      ? 'bg-emerald-50 text-emerald-800'
+                      : mode === 'server'
+                      ? 'bg-teal-50 text-teal-800'
+                      : 'bg-slate-100 text-slate-600'
                   }`}
                 >
-                  {mode === 'server' ? 'Server Sync' : 'On-Device Offline'}
+                  {mode === 'supabase' ? 'Supabase Cloud' : mode === 'server' ? 'Server Sync' : 'On-Device Offline'}
                 </span>
               </div>
               <p className="text-[11px] text-slate-500 truncate">Meals, Headcount, Hotel Bills & House Locations</p>
@@ -126,6 +131,23 @@ export default function App() {
 
       {/* Main Content */}
       <main className="max-w-5xl mx-auto px-4 py-5">
+        {supaStatus === 'needs_schema' && mode !== 'supabase' && (
+          <div className="mb-4 rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 text-xs sm:text-sm text-amber-900 flex flex-wrap items-center justify-between gap-2">
+            <span>
+              <strong>Supabase setup 1 step left:</strong> Paste <code className="bg-amber-100 px-1 rounded">supabase/schema.sql</code> into your Supabase <strong>SQL Editor → Run</strong>, then tap Retry.
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                resetConnectionModeCache();
+                loadData();
+              }}
+              className="rounded-lg bg-amber-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-amber-800"
+            >
+              Retry Cloud Sync
+            </button>
+          </div>
+        )}
         {error && (
           <div className="mb-4 rounded-xl bg-rose-50 border border-rose-200 px-4 py-3 text-sm text-rose-800 flex items-center justify-between">
             <span>{error}</span>

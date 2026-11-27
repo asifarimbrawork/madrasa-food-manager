@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Download,
   Globe,
@@ -23,6 +23,14 @@ export function SettingsView({ data, onRefresh }) {
   const [secretaryPhone, setSecretaryPhone] = useState(settings.food_secretary_phone || '');
   const [secretaryUpi, setSecretaryUpi] = useState(settings.food_secretary_upi || '');
   const [savedNotice, setSavedNotice] = useState(false);
+
+  useEffect(() => {
+    setMadrasaName(settings.madrasa_name || 'Madrasa Food Manager');
+    setCurrencySymbol(settings.currency_symbol || '₹');
+    setSecretaryName(settings.food_secretary_name || 'Food Secretary');
+    setSecretaryPhone(settings.food_secretary_phone || '');
+    setSecretaryUpi(settings.food_secretary_upi || '');
+  }, [settings]);
 
   const [serverUrl, setServerUrlInput] = useState(getCustomServerUrl());
   const [syncMessage, setSyncMessage] = useState('');
@@ -117,9 +125,11 @@ export function SettingsView({ data, onRefresh }) {
     setSyncMessage('Checking connection...');
     await onRefresh();
     setSyncMessage(
-      getActiveMode() === 'server'
-        ? 'Connected to shared server!'
-        : 'Server unreachable — using offline device storage.'
+      getActiveMode() === 'supabase'
+        ? 'Connected to Supabase Cloud!'
+        : getActiveMode() === 'server'
+          ? 'Connected to shared server!'
+          : 'Server unreachable — using offline device storage.'
     );
   };
 
@@ -317,7 +327,11 @@ export function SettingsView({ data, onRefresh }) {
             </div>
           </div>
           <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">
-            {getActiveMode() === 'server' ? 'Server Mode' : 'Offline Mode'}
+            {getActiveMode() === 'supabase'
+              ? 'Supabase Cloud'
+              : getActiveMode() === 'server'
+                ? 'Server Mode'
+                : 'Offline Mode'}
           </span>
         </div>
 
